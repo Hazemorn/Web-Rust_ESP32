@@ -1,62 +1,16 @@
 #![warn(clippy::all, clippy::pedantic)]
 
-use std::{
-    sync::{mpsc, Arc, Mutex},
-    thread,
-};
+//! Каркас шлюза ESP32 <-> STM32.
+//!
+//! Реализация оставлена за тобой: см. TODO в каждом модуле и README.md.
 
-pub struct ThreadPool {
-    workers: Vec<Worker>,
-    sender: mpsc::Sender<Job>,
-}
+pub mod config;
+pub mod protocol;
+pub mod sensor;
 
-type Job = Box<dyn FnOnce() + Send + 'static>;
-
-impl ThreadPool {
-    // Create a new ThreadPool
-    // The size is the number of threads in the pool
-    // #pedantic
-    // The 'new' function will panic if the size is zero
-    pub fn new(size: usize) -> ThreadPool {
-        assert!(size > 0);
-
-        let (sender, receiver) = mpsc::channel();
-
-        let receiver = Arc::new(Mutex::new(receiver));
-
-        let mut workers = Vec::with_capacity(size);
-
-        for id in 0..size {
-            workers.push(Worker::new(id, Arc::clone(&receiver)));
-        }
-
-        ThreadPool { workers, sender }
-    }
-
-    pub fn execute<F>(&self, f: F)
-    where
-        F: FnOnce() + Send + 'static,
-    {
-        let job = Box::new(f);
-        self.sender.send(job).unwrap();
-    }
-}
-
-struct Worker {
-    id: usize,
-    thread: thread::JoinHandle<()>,
-}
-
-impl Worker {
-    fn new(id: usize, receiver: Arc<Mutex<mpsc::Receiver<Job>>>) -> Worker {
-        let thread = thread::spawn(move || loop {
-            let job = receiver.lock().unwrap().recv().unwrap();
-           
-            println!("Worker {} got a job; executing.", id);
-
-            job();
-        });
-
-        Worker { id, thread }
-    }
-}
+#[cfg(target_os = "espidf")]
+pub mod http;
+#[cfg(target_os = "espidf")]
+pub mod uart;
+#[cfg(target_os = "espidf")]
+pub mod wifi;

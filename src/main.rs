@@ -1,21 +1,27 @@
 #![warn(clippy::all, clippy::pedantic)]
 
-use std::net::TcpListener;
+#[cfg(target_os = "espidf")]
+fn main() -> anyhow::Result<()> {
+    use esp_idf_svc::{hal::peripherals::Peripherals, log::EspLogger, sys};
 
-use Web_server_Rust::ThreadPool;
+    sys::link_patches();
+    EspLogger::initialize_default();
 
-mod handler;
+    let _peripherals = Peripherals::take()?;
 
+    // TODO: связать модули:
+    //   1. state = sensor::shared_state()
+    //   2. let (cmd_tx, cmd_rx) = mpsc::channel()
+    //   3. uart::new_uart(...) + uart::spawn(...)
+    //   4. wifi::start(peripherals.modem)
+    //   5. http::start(state, cmd_tx)
+    //   6. вместо выхода — loop { thread::park() }
+    todo!("wiring компонентов")
+}
+
+#[cfg(not(target_os = "espidf"))]
 fn main() {
-    let listener = TcpListener::bind("127.0.0.1:7878").unwrap();
-
-    let pool = ThreadPool::new(4);
-
-    for stream in listener.incoming() {
-        let stream = stream.unwrap();
-
-        pool.execute(|| {
-           handler::handle_connection(stream);
-        });
-    }
+    eprintln!("Каркас прошивки ESP32.");
+    eprintln!("Сборка: cargo build (тар xtensa-esp32-espidf).");
+    eprintln!("Хост-проверка сигнатур: cargo +stable test-host.");
 }
