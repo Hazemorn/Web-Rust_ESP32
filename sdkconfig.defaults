@@ -1,0 +1,8 @@
+# Rust needs a bigger main task stack than the C default (3 KB).
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8000
+
+# 1 ms tick granularity for std::thread::sleep.
+CONFIG_FREERTOS_HZ=1000
+
+# Browser headers are longer than the default 512 bytes.
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=1024

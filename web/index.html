@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ESP32 gateway</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <h1>ESP32 ⇄ STM32</h1>
+
+    <section class="cards">
+      <article>ADC: <strong id="adc">--</strong></article>
+      <article>AUX: <strong id="aux">--</strong></article>
+      <article>Пакетов: <strong id="packets">0</strong></article>
+      <article>Статус: <strong id="status">--</strong></article>
+    </section>
+
+    <!-- TODO: добавить <canvas id="chart"> под живой график -->
+    <section class="controls">
+      <button id="led-on" type="button">LED ON</button>
+      <button id="led-off" type="button">LED OFF</button>
+      <span id="cmd-result"></span>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
